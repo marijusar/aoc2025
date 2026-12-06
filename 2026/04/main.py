@@ -6,6 +6,9 @@ file = sys.argv[1]
 colors = "roygbv"
 
 
+from collections import defaultdict
+
+
 def check_prefix(s: str, prefix: str) -> bool:
     padding = len(prefix) - (len(s) % len(prefix))
     # print(len(s), len(prefix), padding, prefix[-padding:])
@@ -43,27 +46,58 @@ def backtrack(i: int, acc: str, arr: list[str]) -> None:
     return None
 
 
-with open(file) as f:
-    lines = [x.strip() for x in f.readlines()]
-    INF = 10**10
-    ans = 0
+def get_prefix_no_compute(line: str) -> int:
+    chars = set(line)
 
-    for line in lines:
-        arr: list[str] = []
-        min_prefix = INF
+    if len(chars) == 1:
+        return 1
 
-        backtrack(0, line, arr)
+    char_indexes: defaultdict[str, list[int]] = defaultdict(list)
 
-        for item in arr:
-            for i in range(len(item)):
-                # if item == "ovyvoovy":
-                # print(item == "ovyvoovy", item[: i + 1])
-                if check_prefix(item, item[: i + 1]):
-                    # print(item, item[: i + 1])
-                    min_prefix = min(min_prefix, i + 1)
+    for i, ch in enumerate(line):
+        if ch == "?":
+            continue
+        char_indexes[ch].append(i)
 
-        # print(arr, min_prefix)
-        print(line, min_prefix)
-        ans += min_prefix
+    step = 1
 
-    print(ans)
+    print(char_indexes)
+
+    while step < len(line):
+        taken: set[int] = set()
+        valid = True
+        for ch in char_indexes.keys():
+            start = char_indexes[ch][0]
+
+            if not valid:
+                break
+
+            for j in range(start, len(line), step):
+                if (line[j] != ch and line[j] != "?") or j in taken:
+                    valid = False
+                    break
+
+                taken.add(j)
+
+        if valid:
+            return step
+        step += 1
+
+    return len(line)
+
+
+# with open(file) as f:
+#     lines = [x.strip() for x in f.readlines()]
+#     part_one = 0
+#
+#     for line in lines:
+#         solution = get_prefix_no_compute(line)
+#         part_one += solution
+#
+#     print(f"Part one: {part_one}")
+#
+#     part_two = get_prefix_no_compute("".join(lines))
+#
+#     print(f"Part two: {part_two}")
+
+print(get_prefix_no_compute("rr?b"))
